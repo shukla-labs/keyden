@@ -37,6 +37,7 @@ from keyden.keyboard_view import LAYOUT, UNITS_W  # noqa: E402
 kapp.ensure_tray = lambda: None
 kapp.Window.schedule_apply = lambda self: None
 kapp.Window._apply_colors = lambda self: False
+kapp.Window.refresh = lambda self, force_read=False: None  # the demo state is set once; no keyboard checks may replace it
 SCALE = 2  # render at 2x so the pictures stay sharp on high-DPI screens
 
 
