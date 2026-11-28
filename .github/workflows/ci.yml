@@ -65,11 +65,18 @@ jobs:
             --generate-notes \
             --notes "## Install
 
-          Ubuntu 25.04 or newer, Debian 13 or newer (needs libadwaita 1.6+):
+          For Ubuntu 25.04 or newer (including 26.04 LTS) and Debian 13 or newer. Older releases such as
+          Ubuntu 24.04 LTS ship a libadwaita that is too old for Keyden.
+
+          Download the .deb below, then in the folder you saved it to:
 
           \`\`\`
           sudo apt install ./$(basename "$deb")
           \`\`\`
+
+          **sudo is required.** The package installs Keyden for the whole system and adds a device rule that lets
+          your user account talk to the keyboard's receiver. Without sudo, apt stops with
+          \"Permission denied ... are you root?\" and nothing is installed. apt also installs any missing libraries.
 
           Other distributions: download the source and run \`./install.sh\`.
 

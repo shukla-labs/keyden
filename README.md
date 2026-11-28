@@ -26,6 +26,12 @@ The receiver does not report the battery level (checked against the official Win
 Works on any Linux desktop with Python 3, PyGObject, GTK 4 and libadwaita 1.6+ (preinstalled on Ubuntu 26.04;
 `install.sh` installs them if missing on Debian/Ubuntu, Fedora, Arch and openSUSE).
 
+**Debian / Ubuntu:** download the .deb from the [latest release](https://github.com/shukla-labs/keyden/releases/latest)
+and install it with `sudo apt install ./keyden_<version>_all.deb`. sudo is required (see below); without it apt
+stops with "Permission denied ... are you root?" and installs nothing.
+
+**Any distribution:** from the source folder, as your normal user (not with sudo; it asks for sudo only when needed):
+
 ```bash
 ./install.sh                 # everything: missing libraries (asks first), the app, menu entry, icon,
                              # device rule, and the top-bar menu at login
