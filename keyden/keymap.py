@@ -83,6 +83,8 @@ class Action:
 
     @classmethod
     def key(cls, hid: int, mods: int = 0) -> "Action":
+        if 0xE0 <= hid <= 0xE7:  # a modifier key is sent as its bit, as the official app does (Left Ctrl = 20 01 00)
+            return cls(TYPE_KEY, mods | 1 << (hid - 0xE0), 0)
         return cls(TYPE_KEY, mods, hid)
 
     @classmethod
@@ -122,8 +124,10 @@ class Action:
             return f"Fire key ({self.b}× every {self.a} ms)"
         if self.kind == TYPE_SYSTEM:
             return dict(SYSTEM).get(self.a, f"System {self.a}")
+        if self.kind == TYPE_KEY and self.b == 0 and self.a and self.a & (self.a - 1) == 0:
+            return KEYS[0xE0 + self.a.bit_length() - 1]  # a modifier key on its own, e.g. 20 20 00 = Right Shift
         if self.kind == TYPE_KEY:
-            mods = "+".join(n for bit, n in MODIFIERS if self.a & bit) or ("Right Ctrl" if self.a & RIGHT_CTRL else "")
+            mods ="+".join(n for bit, n in MODIFIERS if self.a & bit) or ("Right Ctrl" if self.a & RIGHT_CTRL else "")
             name = KEYS.get(self.b, f"key 0x{self.b:02x}") if self.b else ""
             return "+".join(x for x in (mods, name) if x) or "Nothing"
         if self.kind == TYPE_MEDIA:
@@ -157,9 +161,10 @@ def slot_for_key(layout_key: dict) -> int | None:
     code = layout_key.get("code")
     if not code:
         return None
+    # Modifier keys (HID E0..E7) are stored as a modifier bit with no key code, e.g. Left Shift = 20 02 00.
+    want = (TYPE_KEY, 1 << (code - 0xE0), 0) if 0xE0 <= code <= 0xE7 else (TYPE_KEY, 0, code)
     for i in range(SLOTS):
-        e = DEFAULT_TABLE[3 * i : 3 * i + 3]
-        if e[0] == TYPE_KEY and e[1] == 0 and e[2] == code:
+        if tuple(DEFAULT_TABLE[3 * i : 3 * i + 3]) == want:
             return i
     return None
 

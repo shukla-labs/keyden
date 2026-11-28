@@ -27,7 +27,7 @@ class KeymapTests(unittest.TestCase):
     def test_recorded_entry_encodings(self):
         self.assertEqual(keymap.Action.media(0x00E9).encode(), bytes.fromhex("30e900"))
         self.assertEqual(keymap.Action.mouse(0x01).encode(), bytes.fromhex("100100"))
-        self.assertEqual(keymap.Action.key(0, 0x01).describe(), "Ctrl")
+        self.assertEqual(keymap.Action.key(0, 0x01).describe(), "Left Ctrl")
 
     def test_slot_lookup_and_reset(self):
         f1 = keymap.slot_for_key({"code": 0x3A})
@@ -38,6 +38,20 @@ class KeymapTests(unittest.TestCase):
         t.reset_slot(f1)
         self.assertEqual(t.remapped_slots(), set())
         self.assertIsNone(keymap.slot_for_key({"code": 0}))
+
+    def test_modifier_keys_have_slots(self):
+        # In the factory table modifiers are a bit with no key code: Left Shift = 20 02 00 in slot 60.
+        expected = {0xE1: (60, "Left Shift"), 0xE5: (72, "Right Shift"), 0xE0: (75, "Left Ctrl"),
+                    0xE3: (76, "Left Win"), 0xE2: (77, "Left Alt"), 0xE6: (85, "Right Alt")}
+        t = keymap.KeyTable()
+        for code, (slot, name) in expected.items():
+            self.assertEqual(keymap.slot_for_key({"code": code}), slot)
+            self.assertEqual(t.get(slot).describe(), name)
+        self.assertIsNone(keymap.slot_for_key({"code": 0xAE}))  # Fn is handled by the keyboard itself
+
+    def test_choosing_a_modifier_key_uses_its_bit(self):
+        self.assertEqual(keymap.Action.key(0xE0).encode(), bytes([0x20, 0x01, 0x00]))  # as recorded for Left Ctrl
+        self.assertEqual(keymap.Action.key(0xE5, 0x01).encode(), bytes([0x20, 0x21, 0x00]))  # Ctrl + Right Shift
 
 
 class RecordedTypesTests(unittest.TestCase):

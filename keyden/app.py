@@ -1128,10 +1128,13 @@ class Window(Adw.ApplicationWindow):
         elif a.kind == keymap.TYPE_KEY:
             self.kind_dd.set_selected(1)
             codes = [c for c, _ in self.key_choices]
-            if a.b in codes:
-                self.target_dd.set_selected(codes.index(a.b))
+            hid, mods = a.b, a.a
+            if hid == 0 and mods and mods & (mods - 1) == 0:  # a modifier key on its own: show it as that key
+                hid, mods = 0xE0 + mods.bit_length() - 1, 0
+            if hid in codes:
+                self.target_dd.set_selected(codes.index(hid))
             for bit, b in self.mod_buttons:
-                b.set_active(bool(a.a & bit))
+                b.set_active(bool(mods & bit))
         elif a.kind == keymap.TYPE_MEDIA:
             self.kind_dd.set_selected(2)
             usages = [u for u, _ in keymap.MEDIA]
