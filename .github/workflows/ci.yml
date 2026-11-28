@@ -2,6 +2,8 @@ name: CI
 
 on:
   push:
+    branches: [main]
+    tags: ['v*']
   pull_request:
 
 permissions:
@@ -31,3 +33,44 @@ jobs:
         with:
           name: keyden-deb
           path: dist/*.deb
+
+  # Pushing a tag like v0.1.0 publishes a release with the .deb attached.
+  release:
+    needs: check
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the tag matches the app version
+        run: |
+          code=$(python3 -c 'import keyden; print(keyden.__version__)')
+          if [ "v$code" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match keyden.__version__ ($code)"
+            exit 1
+          fi
+
+      - name: Build the .deb
+        run: packaging/build-deb.sh
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          deb=$(ls dist/*.deb)
+          gh release create "$GITHUB_REF_NAME" "$deb" --verify-tag \
+            --title "Keyden ${GITHUB_REF_NAME#v}" \
+            --generate-notes \
+            --notes "## Install
+
+          Ubuntu 25.04 or newer, Debian 13 or newer (needs libadwaita 1.6+):
+
+          \`\`\`
+          sudo apt install ./$(basename "$deb")
+          \`\`\`
+
+          Other distributions: download the source and run \`./install.sh\`.
+
+          Supported keyboard: EvoFox Ronin TKL-3 (USB receiver 320f:5088, battery over Bluetooth)."
