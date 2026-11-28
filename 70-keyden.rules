@@ -1,0 +1,4 @@
+# EvoFox Ronin TKL-3 2.4 GHz receiver (Telink 320f:5088): give the logged-in user its settings channel.
+# Only USB interface 1 (the one with the vendor settings collection) is opened up. The other two hidraw nodes
+# carry nothing the app needs, so they keep the default root-only permissions.
+ACTION=="add|change", SUBSYSTEM=="hidraw", ENV{ID_USB_VENDOR_ID}=="320f", ENV{ID_USB_MODEL_ID}=="5088", ENV{ID_USB_INTERFACE_NUM}=="01", TAG+="uaccess"

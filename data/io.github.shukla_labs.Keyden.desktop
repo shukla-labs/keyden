@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Keyden
+Comment=Lighting, key remapping, macros and battery for your keyboard
+Exec=keyden
+Icon=io.github.shukla_labs.Keyden
+Categories=Settings;HardwareSettings;
+StartupWMClass=io.github.shukla_labs.Keyden
