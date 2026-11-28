@@ -78,6 +78,6 @@ jobs:
           your user account talk to the keyboard's receiver. Without sudo, apt stops with
           \"Permission denied ... are you root?\" and nothing is installed. apt also installs any missing libraries.
 
-          Other distributions: download the source and run \`./install.sh\`.
+          Other distributions: download the source and run \`./install.sh\` as your normal user (it asks for sudo only when needed).
 
           Supported keyboard: EvoFox Ronin TKL-3 (USB receiver 320f:5088, battery over Bluetooth)."
