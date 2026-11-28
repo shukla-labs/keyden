@@ -78,6 +78,15 @@ jobs:
             exit 1
           fi
 
+      - name: Take this version's notes from CHANGELOG.md
+        run: |
+          ver=${GITHUB_REF_NAME#v}
+          awk -v v="## $ver" '$0 == v {on=1; next} on && /^## / {exit} on' CHANGELOG.md > changes.md
+          if ! grep -q '[^[:space:]]' changes.md; then
+            echo "::error::CHANGELOG.md has no '## $ver' section"
+            exit 1
+          fi
+
       - name: Build the .deb
         run: packaging/build-deb.sh
 
@@ -88,8 +97,9 @@ jobs:
           deb=$(ls dist/*.deb)
           gh release create "$GITHUB_REF_NAME" "$deb" --verify-tag \
             --title "Keyden ${GITHUB_REF_NAME#v}" \
-            --generate-notes \
-            --notes "## Install
+            --notes "$(printf '## What'"'"'s changed\n'; cat changes.md)
+
+          ## Install
 
           For Ubuntu 24.04 LTS or newer and Debian 13 or newer.
 
