@@ -606,6 +606,7 @@ class Window(Adw.ApplicationWindow):
     def _update_keyboard_mode(self):
         painting = self.page == "lighting" and self._is_custom()
         self.keyboard.selectable = self.page == "buttons" or painting
+        self.keyboard.dimmed = self.page in ("buttons", "macros")
         self.keyboard.paint_mode = painting
         if self.key_colors is None:
             hint = "Reading the keyboard's colours…"

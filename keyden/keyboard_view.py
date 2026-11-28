@@ -21,6 +21,9 @@ SHORT = {"Back": "Backspace", "Tap": "Tab", "Space": "", "\\\\": "\\"}
 ARROWS = {"Up": 0, "Right": 90, "Down": 180, "Left": 270}  # drawn as shapes: the basic text API has no symbol fallback
 
 
+DIMMED = 0.3  # glow strength on pages where the lighting is only background (Button Settings, Macros)
+
+
 def _rounded(cr, x, y, w, h, r):
     cr.new_sub_path()
     cr.arc(x + w - r, y + r, r, -math.pi / 2, 0)
@@ -44,6 +47,7 @@ class KeyboardView(Gtk.DrawingArea):
         self.marked: set[int] = set()  # ids of remapped layout keys (names repeat: two Shifts, Ctrls, Alts)
         self.paint_mode = False   # Custom lighting: clicks paint keys, so no selection outline
         self.color_for = None     # Custom lighting: layout key -> (r, g, b), (0, 0, 0) = off
+        self.dimmed = False       # lighting shown as a soft tint, so the red remap outlines stand out
         self.on_key_clicked = None
         self._rects = []
         self.set_draw_func(self._draw)
@@ -120,7 +124,7 @@ class KeyboardView(Gtk.DrawingArea):
             if glow:  # backlight glow around the cap
                 r, g, b = glow
                 _rounded(cr, x - 1.5, y - 1.5, w + 3, h + 3, 5)
-                cr.set_source_rgba(r, g, b, 0.35 + 0.65 * alpha)
+                cr.set_source_rgba(r, g, b, (0.35 + 0.65 * alpha) * (DIMMED if self.dimmed else 1))
                 cr.fill()
             self._rects.append((k, (x, y, w, h)))
             _rounded(cr, x + 1, y + 1, w - 2, h - 2, 4)
