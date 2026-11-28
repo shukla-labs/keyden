@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      # The tests compare every frame the app sends with the official app's recordings.
+      # They need no keyboard and no PyGObject.
+      - name: Tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Shell scripts
+        run: shellcheck --severity=warning install.sh packaging/build-deb.sh
+
+      - name: Build the .deb
+        run: |
+          packaging/build-deb.sh
+          dpkg-deb --info dist/*.deb
+          dpkg-deb --contents dist/*.deb
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keyden-deb
+          path: dist/*.deb

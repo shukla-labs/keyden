@@ -1,5 +1,7 @@
 # Keyden
 
+[![CI](https://github.com/shukla-labs/keyden/actions/workflows/ci.yml/badge.svg)](https://github.com/shukla-labs/keyden/actions/workflows/ci.yml)
+
 Lighting, key remapping, macros and profiles for wireless gaming keyboards on Linux, in the spirit of Solaar.
 A GTK4 / libadwaita app with a top-bar menu.
 
