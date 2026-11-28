@@ -5,6 +5,11 @@
 Lighting, key remapping, macros and profiles for wireless gaming keyboards on Linux, in the spirit of Solaar.
 A GTK4 / libadwaita app with a top-bar menu.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/lighting-dark.png">
+  <img alt="Keyden's Light Setting page: a keyboard picture with each key glowing in a warm yellow gradient, the Custom effect, brightness and colour swatches" src="docs/screenshots/lighting-light.png">
+</picture>
+
 **Supported keyboards:** EvoFox Ronin TKL-3 (USB receiver `320f:5088`, and battery level over Bluetooth).
 
 Many keyboards from other brands use the same EVision controller (USB vendor ID `320f`). If you have one,
@@ -20,6 +25,24 @@ Also: macros (record, edit, up to 8, all five release modes), Office keys, Syste
 The app reads the keys and key colours back from the keyboard when it connects, so it always shows what is really on it.
 Not in the app: Windows/Mac mode (a key combination on the keyboard itself).
 The receiver does not report the battery level (checked against the official Windows app, which doesn't show it either).
+
+## Screenshots
+
+**Button Settings:** remap any key to another key (with modifiers), a media key, a mouse button, a macro and more.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/buttons-dark.png">
+  <img alt="Button Settings page: Caps Lock remapped to Left Ctrl, with the list of changed keys" src="docs/screenshots/buttons-light.png">
+</picture>
+
+**Macro Management:** record key sequences, edit delays, and save them to the keyboard.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/macros-dark.png">
+  <img alt="Macro Management page showing a recorded macro called Copy line and its steps" src="docs/screenshots/macros-light.png">
+</picture>
+
+The screenshots are rendered from the real app by `tools/screenshots.py`.
 
 ## Install
 
