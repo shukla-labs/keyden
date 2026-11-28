@@ -78,6 +78,8 @@ class Window(Adw.ApplicationWindow):
         self.rainbow = False
         self.keys = self.profiles.get_keys(self.profiles.active)
         self.selected_slot = None
+        self._editor_source = None  # keys and macro names the key editor was filled from
+        self._editor_key = None     # the key the Buttons editor shows (painting colours doesn't change it)
         self._seen_mtime = 0
         self._loading = False
         self._apply_source = 0
@@ -274,6 +276,8 @@ class Window(Adw.ApplicationWindow):
             self.rec_btn.set_active(False)
         self.stack.set_visible_child_name(row.page)
         self.page = row.page
+        if row.page == "buttons":
+            self.keyboard.selected = self._editor_key  # painting colours may have moved the picture's selection
         self._update_keyboard_mode()
         self._update_marks()
         self.keyboard.queue_draw()
@@ -1077,9 +1081,9 @@ class Window(Adw.ApplicationWindow):
     def _refresh_macro_choices(self):
         names = self._macro_names()
         model = self.macro_dd.get_model()
-        model.splice(0, model.get_n_items(), names or ["(no macros yet)"])
-        if hasattr(self, "key_save_btn"):
-            self._update_button_controls()
+        model.splice(0, model.get_n_items(), names or ["(no macros yet)"])  # resets the dropdown's selection
+        if hasattr(self, "remap_summary"):
+            self._update_marks()  # names changed, so this refills the key editor and its macro choice
 
     def _update_marks(self):
         from .keyboard_view import LAYOUT
@@ -1088,10 +1092,18 @@ class Window(Adw.ApplicationWindow):
         changed = [f"{k['name']} → {self.keys.get(keymap.slot_for_key(k)).describe(self._macro_names())}"
                    for k in LAYOUT if keymap.slot_for_key(k) in remapped]
         self.remap_summary.set_label("Changed keys: " + ", ".join(changed) if changed else "All keys have their default function.")
-        if hasattr(self, "key_save_btn"):
+        # The keys changed under the editor (restore, reset, profile switch, read-back, macro rename or delete):
+        # show the selected key as it is now, not as it was when it was clicked.
+        if self._editor_key is not None and self._editor_source != self._editor_state():
+            self.on_key_clicked(self._editor_key)
+        elif hasattr(self, "key_save_btn"):
             self._update_button_controls()
 
+    def _editor_state(self):
+        return bytes(self.keys.raw), tuple(self._macro_names())
+
     def on_key_clicked(self, key):
+        self._editor_key = key
         slot = keymap.slot_for_key(key)
         self.selected_slot = slot
         if slot is None:
@@ -1100,6 +1112,7 @@ class Window(Adw.ApplicationWindow):
             self._update_button_controls()
             return
         self.key_editor.set_sensitive(True)
+        self._editor_source = self._editor_state()
         a = self.keys.get(slot)
         self.key_title.set_label(f"{key['name']}: currently {a.describe(self._macro_names())}")
         self._loading = True
@@ -1242,7 +1255,7 @@ class Window(Adw.ApplicationWindow):
             t.reset_slot(self.selected_slot)
         else:
             t.set(self.selected_slot, action)
-        name = self.keyboard.selected["name"] if self.keyboard.selected else "Key"
+        name = self._editor_key["name"] if self._editor_key else "Key"
         what = t.get(self.selected_slot).describe(self._macro_names())
         self._write_keys(t, f"{name} now does: {what}")
         self.key_title.set_label(f"{name}: currently {what}")
