@@ -97,7 +97,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-sys.exit(0 if (Adw.get_major_version(), Adw.get_minor_version()) >= (1, 6) else 1)
+sys.exit(0 if (Adw.get_major_version(), Adw.get_minor_version()) >= (1, 5) else 1)
 EOF
 }
 
@@ -123,7 +123,7 @@ command -v python3 >/dev/null || install_libs || die "python3 not found; install
 if ! have_app_libs || ! have_menu_libs; then
     install_libs || true
 fi
-have_app_libs || die "GTK 4 / libadwaita 1.6+ for Python is needed.${PKG_CMD[*]:+ Install it with:
+have_app_libs || die "GTK 4 / libadwaita 1.5+ for Python is needed.${PKG_CMD[*]:+ Install it with:
   ${PKG_CMD[*]}}"
 menu_ok=1
 have_menu_libs || { menu_ok=0; warn "the top-bar menu needs Ayatana AppIndicator (GTK 3); the app works without it"; }

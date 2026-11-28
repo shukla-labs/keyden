@@ -34,9 +34,35 @@ jobs:
           name: keyden-deb
           path: dist/*.deb
 
+  # Open the real window and tray on the oldest supported release (Ubuntu 24.04, libadwaita 1.5),
+  # with its real libraries, so anything newer than it has fails here.
+  gui:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install the libraries the .deb depends on
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 \
+            gir1.2-gtk-3.0 gir1.2-ayatanaappindicator3-0.1 xvfb dbus-x11 at-spi2-core
+          python3 -c 'import gi; gi.require_version("Adw", "1"); from gi.repository import Adw; print("libadwaita", Adw.get_major_version(), Adw.get_minor_version(), Adw.get_micro_version())'
+
+      - name: Window, pages and dialogs
+        run: dbus-run-session -- xvfb-run -a python3 tests/gui_smoke.py app
+
+      - name: Top-bar menu
+        run: dbus-run-session -- xvfb-run -a python3 tests/gui_smoke.py tray
+
+      - name: Install the .deb
+        run: |
+          packaging/build-deb.sh
+          sudo apt-get install -y ./dist/*.deb
+          dpkg -s keyden | grep -E '^(Status|Version)'
+
   # Pushing a tag like v0.1.0 publishes a release with the .deb attached.
   release:
-    needs: check
+    needs: [check, gui]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     permissions:
@@ -65,8 +91,7 @@ jobs:
             --generate-notes \
             --notes "## Install
 
-          For Ubuntu 25.04 or newer (including 26.04 LTS) and Debian 13 or newer. Older releases such as
-          Ubuntu 24.04 LTS ship a libadwaita that is too old for Keyden.
+          For Ubuntu 24.04 LTS or newer and Debian 13 or newer.
 
           Download the .deb below, then in the folder you saved it to:
 

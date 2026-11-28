@@ -78,7 +78,7 @@ Section: utils
 Priority: optional
 Maintainer: $MAINTAINER
 Installed-Size: $(du -sk --exclude=DEBIAN "$ROOT" | cut -f1)
-Depends: python3 (>= 3.11), python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.6), gir1.2-gtk-3.0,
+Depends: python3 (>= 3.11), python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.5), gir1.2-gtk-3.0,
  gir1.2-ayatanaappindicator3-0.1, upower, udev
 Recommends: gnome-shell-extension-appindicator
 Description: Keyden, settings for the EvoFox Ronin TKL-3 keyboard

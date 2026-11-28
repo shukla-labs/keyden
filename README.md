@@ -23,7 +23,7 @@ The receiver does not report the battery level (checked against the official Win
 
 ## Install
 
-Works on any Linux desktop with Python 3, PyGObject, GTK 4 and libadwaita 1.6+ (preinstalled on Ubuntu 26.04;
+Works on any Linux desktop with Python 3, PyGObject, GTK 4 and libadwaita 1.5+ (preinstalled on Ubuntu 24.04 and newer;
 `install.sh` installs them if missing on Debian/Ubuntu, Fedora, Arch and openSUSE).
 
 **Debian / Ubuntu:** download the .deb from the [latest release](https://github.com/shukla-labs/keyden/releases/latest)
